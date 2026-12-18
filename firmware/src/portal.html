@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NAME}} Wi-Fi setup</title>
+<style>
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+  :root{color-scheme:light dark;font-family:system-ui,sans-serif}
+  body{max-width:26rem;margin:2rem auto;padding:0 1rem}
+  h1{font-size:1.3rem;margin:0 0 .25rem}
+  p.hint{color:#667;font-size:.85rem;margin:.25rem 0 1rem}
+  ul{list-style:none;padding:0;margin:0 0 1rem;border:1px solid #8884;border-radius:.6rem;overflow:hidden}
+  li{padding:.7rem .9rem;display:flex;justify-content:space-between;cursor:pointer;border-bottom:1px solid #8883}
+  li:last-child{border-bottom:0}
+  li.sel{background:#2563eb22;font-weight:600}
+  label{display:block;font-size:.85rem;margin:.8rem 0 .2rem}
+  input{width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #8886;border-radius:.5rem;font-size:1rem}
+  button{margin-top:1rem;width:100%;padding:.75rem;border:0;border-radius:.5rem;background:#2563eb;color:#fff;font-size:1rem}
+  button.ghost{background:transparent;color:inherit;border:1px solid #8886;margin-top:.5rem}
+  #msg{margin-top:1rem;font-size:.9rem}.err{color:#dc2626}.ok{color:#16a34a}
+</style>
+</head>
+<body>
+<h1>{{NAME}}</h1>
+<p class="hint">Choose the Wi-Fi network this device should join.</p>
+<div id="err" class="err"></div>
+<ul id="nets"><li>Scanning…</li></ul>
+<button class="ghost" id="rescan" type="button">Scan again</button>
+<label for="ssid">Network name</label>
+<input id="ssid" autocomplete="off" autocapitalize="none" maxlength="32">
+<label for="pass">Password</label>
+<input id="pass" type="password" autocomplete="off" maxlength="63" placeholder="leave empty for an open network">
+<label for="token">Admin token <span style="color:#667">(optional, min. 8 characters)</span></label>
+<input id="token" autocomplete="off" maxlength="64" placeholder="needed later to upload firmware or forget Wi-Fi">
+<button id="save" type="button">Save and connect</button>
+<div id="msg"></div>
+<script>
+const $ = id => document.getElementById(id);
+async function scan(fresh) {
+  $('nets').innerHTML = '<li>Scanning…</li>';
+  try {
+    const r = await fetch('/api/wifi/scan', {method: fresh ? 'POST' : 'GET'});
+    const list = await r.json();
+    $('nets').innerHTML = '';
+    if (!list.length) $('nets').innerHTML = '<li>No networks found</li>';
+    for (const n of list) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span></span><span></span>';
+      li.children[0].textContent = n.ssid;
+      li.children[1].textContent = (n.secure ? '🔒 ' : '') + n.rssi + ' dBm';
+      li.onclick = () => {
+        $('ssid').value = n.ssid;
+        document.querySelectorAll('li').forEach(x => x.classList.remove('sel'));
+        li.classList.add('sel'); $('pass').focus();
+      };
+      $('nets').appendChild(li);
+    }
+  } catch { $('nets').innerHTML = '<li>Scan failed, try again</li>'; }
+}
+$('rescan').onclick = () => scan(true);
+$('save').onclick = async () => {
+  const body = {ssid: $('ssid').value.trim(), password: $('pass').value, token: $('token').value.trim()};
+  $('msg').className = ''; $('msg').textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/wifi/save', {method: 'POST', body: JSON.stringify(body)});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'failed');
+    $('msg').className = 'ok';
+    $('msg').textContent = 'Saved. The device is restarting and joining "' + body.ssid +
+      '". Reconnect your phone to your normal Wi-Fi, then open http://{{NAME}}.local';
+  } catch (e) { $('msg').className = 'err'; $('msg').textContent = e.message; }
+};
+fetch('/api/wifi/state').then(r => r.json()).then(s => { if (s.error) $('err').textContent = 'Last attempt failed: ' + s.error; });
+scan(false);
+</script>
+</body>
+</html>

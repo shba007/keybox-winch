@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device admin</title>
+<style>
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+  :root{color-scheme:light dark;font-family:system-ui,sans-serif}
+  body{max-width:28rem;margin:2rem auto;padding:0 1rem}
+  h1{font-size:1.3rem;margin:0}h2{font-size:1rem;margin:1.5rem 0 .4rem}
+  .card{border:1px solid #8884;border-radius:.7rem;padding:1rem;margin-top:.8rem}
+  button{padding:.6rem 1rem;border:0;border-radius:.5rem;background:#334155;color:#fff;font-size:.95rem;margin:.3rem .3rem 0 0}
+  button:disabled{opacity:.5}input{width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #8886;border-radius:.5rem;margin:.3rem 0}
+  progress{width:100%}.err{color:#dc2626}.ok{color:#16a34a}small{color:#667}
+</style>
+</head>
+<body>
+<h1 id="title">Device</h1>
+<small id="ver"></small>
+
+<h2>Update from the latest release</h2>
+<div class="card">
+  <div id="latest">Not checked yet.</div>
+  <progress id="bar" value="0" max="100" hidden></progress>
+  <button id="check">Check for update</button>
+  <button id="install">Update now</button>
+  <div id="ustatus"></div>
+</div>
+
+<h2>Upload a firmware file</h2>
+<div class="card">
+  <input id="token" type="password" placeholder="Admin token">
+  <input id="file" type="file" accept=".bin">
+  <button id="upload">Upload and flash</button>
+  <div id="ostatus"></div>
+</div>
+
+<h2>Wi-Fi</h2>
+<div class="card">
+  <small>Forget the saved network. The device restarts into setup mode.</small><br>
+  <button id="forget">Forget Wi-Fi</button>
+  <div id="wstatus"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let busy = false;
+async function refresh() {
+  const s = await (await fetch('/api/update')).json();
+  $('title').textContent = s.name;
+  $('ver').textContent = 'running v' + s.current;
+  const newer = s.latest && s.latest.replace(/^v/, '') !== s.current;
+  $('latest').textContent = s.latest ? (newer ? 'New release ' + s.latest + ' is available.' : 'You are on the latest release (' + s.latest + ').') : 'Not checked yet.';
+  const working = s.phase === 'downloading' || s.phase === 'checking' || s.phase === 'rebooting';
+  $('bar').hidden = s.phase !== 'downloading'; $('bar').value = s.progress;
+  $('check').disabled = $('install').disabled = working;
+  $('ustatus').className = s.phase === 'error' ? 'err' : '';
+  $('ustatus').textContent = s.phase === 'error' ? s.error : s.phase === 'downloading' ? 'Downloading and flashing… ' + s.progress + '%' : s.phase === 'rebooting' ? 'Rebooting into the new firmware…' : '';
+  $('upload').disabled = !s.upload; if (!s.upload) $('ostatus').textContent = 'Upload is disabled: set an admin token in the Wi-Fi setup.';
+  if (working) setTimeout(refresh, 1000);
+}
+const post = (url, opts = {}) => fetch(url, {method: 'POST', ...opts});
+$('check').onclick = async () => { await post('/api/update/check'); setTimeout(refresh, 500); };
+$('install').onclick = async () => { await post('/api/update/install'); setTimeout(refresh, 500); };
+$('upload').onclick = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  $('ostatus').className = ''; $('ostatus').textContent = 'Uploading ' + f.size + ' bytes…';
+  const r = await post('/api/ota', {headers: {'X-OTA-Token': $('token').value}, body: f});
+  $('ostatus').className = r.ok ? 'ok' : 'err'; $('ostatus').textContent = await r.text();
+};
+$('forget').onclick = async () => {
+  const r = await post('/api/wifi/forget', {headers: {'X-OTA-Token': $('token').value}});
+  $('wstatus').className = r.ok ? 'ok' : 'err';
+  $('wstatus').textContent = r.ok ? 'Forgotten. Restarting into setup mode…' : 'Enter the admin token above first.';
+};
+refresh();
+</script>
+</body>
+</html>

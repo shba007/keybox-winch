@@ -1,0 +1,25 @@
+// keybox-winch: wiring schematic. Edit this file, then re-render:
+//   dot -Tsvg assets/schematic.dot -o assets/schematic.svg
+// Legend: blue = logic signal, red = power, black = ground, orange = motor, purple dashed = wireless.
+digraph schematic {
+  graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.9, fontname="Helvetica", labelloc=t, fontsize=18, label=<<b>keybox-winch</b>>];
+  node  [shape=plain, fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10, penwidth=1.8, arrowsize=0.7, dir=none];
+  sup [shape=box, style="rounded,filled", fillcolor="#fef3c7", color="#6b7280", label=<<b>Motor supply</b><br/>+ / −>, margin="0.2,0.12"];
+  esp [label=<<table border="1" cellborder="0" cellspacing="2" cellpadding="5" bgcolor="#1f2937" style="rounded">
+    <tr><td><font color="white"><b>ESP32 DevKit</b></font></td></tr><tr><td port="g26" align="left" bgcolor="#2563eb"><font color="white">GPIO26</font></td></tr><tr><td port="g27" align="left" bgcolor="#2563eb"><font color="white">GPIO27</font></td></tr><tr><td port="gnd" align="left" bgcolor="#4b5563"><font color="white">GND</font></td></tr></table>>];
+  drv [label=<<table border="1" cellborder="0" cellspacing="2" cellpadding="5" bgcolor="#e5e7eb" style="rounded">
+    <tr><td><b>H-bridge driver (2 logic inputs)</b></td></tr><tr><td port="vm" align="left">VM</td></tr><tr><td port="in1" align="left">IN1  (high = raise)</td></tr><tr><td port="in2" align="left">IN2  (high = lower)</td></tr><tr><td port="out" align="left">OUT1 / OUT2</td></tr><tr><td port="gnd" align="left">GND</td></tr></table>>];
+  m [shape=ellipse, style="rounded,filled", fillcolor="#ffedd5", color="#6b7280", label=<<b>DC motor</b>>, margin="0.2,0.12"];
+  pul [shape=box, style="rounded,filled", fillcolor="#f3f4f6", color="#6b7280", label=<<b>Pulley / spool</b>>, margin="0.2,0.12"];
+  key [shape=box, style="rounded,filled", fillcolor="#dcfce7", color="#6b7280", label=<<b>Key box</b>>, margin="0.2,0.12"];
+  web [shape=box, style="rounded,filled", fillcolor="#e0e7ff", color="#6b7280", label=<<b>Browser</b><br/>http://keybox-winch.local>, margin="0.2,0.12"];
+  sup -> drv:vm [color="#dc2626"];
+  esp:g26 -> drv:in1 [color="#2563eb"];
+  esp:g27 -> drv:in2 [color="#2563eb"];
+  esp:gnd -> drv:gnd [color="#111827", label="GND (shared)"];
+  drv:out -> m [color="#ea580c"];
+  m -> pul [color="#ea580c", label="shaft"];
+  pul -> key [color="#111827", style=dotted, label="cord"];
+  web -> esp [color="#7c3aed", style=dashed, dir=forward, label="Wi-Fi + mDNS", constraint=false];
+}
