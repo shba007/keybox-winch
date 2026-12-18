@@ -38,8 +38,6 @@
 
 <h2>Wi-Fi</h2>
 <div class="card">
-  <small>Forget the saved network. The device restarts into setup mode.</small><br>
-  <button id="forget">Forget Wi-Fi</button>
   <div id="wstatus"></div>
 </div>
 <script>
@@ -67,11 +65,6 @@ $('upload').onclick = async () => {
   $('ostatus').className = ''; $('ostatus').textContent = 'Uploading ' + f.size + ' bytes…';
   const r = await post('/api/ota', {headers: {'X-OTA-Token': $('token').value}, body: f});
   $('ostatus').className = r.ok ? 'ok' : 'err'; $('ostatus').textContent = await r.text();
-};
-$('forget').onclick = async () => {
-  const r = await post('/api/wifi/forget', {headers: {'X-OTA-Token': $('token').value}});
-  $('wstatus').className = r.ok ? 'ok' : 'err';
-  $('wstatus').textContent = r.ok ? 'Forgotten. Restarting into setup mode…' : 'Enter the admin token above first.';
 };
 refresh();
 </script>

@@ -2,8 +2,8 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
-// `bun run dev` proxies /api to the board by its mDNS name; override with VITE_DEVICE_URL=http://<ip>
-const device = process.env.VITE_DEVICE_URL ?? "http://keybox-winch.local";
+// `bun run dev` proxies /api to the board's own Wi-Fi address (join its network first)
+const device = process.env.VITE_DEVICE_URL ?? "http://192.168.1.1";
 
 // https://vite.dev/config/
 export default defineConfig({

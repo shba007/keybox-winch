@@ -9,6 +9,10 @@
     session_remaining_s: 0,
     motor_state: "idle",
     motor_remaining_s: 0,
+    position: 0,
+    travel_s: 0,
+    calibrating: false,
+    cal_s: 0,
   });
 
   let busy = $state(false);
@@ -75,11 +79,10 @@
   });
 </script>
 
-<main class="flex min-h-screen items-center justify-center bg-[#f7f6f3] px-4 py-8">
+<main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8">
   {#if status.unlocked}
     <ControlView {status} {busy} {error} onAction={handleAction} />
   {:else}
     <UnlockView {busy} {error} onUnlock={handleUnlock} />
   {/if}
-  <a class="fixed bottom-3 text-xs text-stone-400 hover:text-stone-600" href="/admin">Device admin</a>
 </main>

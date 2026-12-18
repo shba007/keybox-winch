@@ -9,7 +9,7 @@ scripts/dev.sh setup   # tooling, git hooks, creates .env
 scripts/dev.sh flash   # build + flash + serial monitor (port auto-detected; ESPFLASH_PORT=COM3 to pin one)
 ```
 
-Wi-Fi is set up on the board at first boot (see "Network, mDNS and OTA"). Build-time settings (the admin token for `scripts/dev.sh ota`) live in `.env`, which is git-ignored and created from `.env.example` by `scripts/dev.sh setup`.
+The board is its own Wi-Fi access point (see "Network and OTA"). Build-time settings (the admin token for `scripts/dev.sh ota`) live in `.env`, which is git-ignored and created from `.env.example` by `scripts/dev.sh setup`.
 
 ## Schematic
 
@@ -33,6 +33,16 @@ Pinout overlay on the ESP32-DevKitC board art ([`assets/pinout.svg`](./assets/pi
 | GPIO27 | IN2          | Lower            |
 | GND    | GND          | Shared with the motor supply ground |
 
+## Web app
+
+A dark, minimal control page: a glowing pulley and key basket that travel along a depth ruler, a large depth readout and
+three round controls (lower / stop / raise), with the session timer as a ring around the lock button. The board has no position sensor, so it dead-reckons the depth from how long the motor has run and keeps the estimate, and the calibration, in its own flash (NVS keys `pos` and `travel`), so every phone sees the same values. The first time the board is used, and whenever you tap the small **CAL** button, a two-step calibration measures the real travel time: raise the basket to the top and press *Set top* (the board starts timing), lower it to the ground and press *Set bottom* (the board stores the time). Until calibrated it assumes a 50 s trip. The page is gzipped into the firmware (`firmware/build.rs`) and served with
+`Content-Encoding: gzip`. Both OTA slots in `firmware/partitions.csv` are 1984 KB (they fill the 4 MB flash); a board
+flashed with the older, smaller table needs one USB flash (`scripts/dev.sh flash`) before it can take this image over OTA.
+
+`web/rive/` holds an earlier Rive version of the scene (see its README); it is not used by the app, because a `.riv`
+published on the free Rive plan opens with Rive's splash screen.
+
 ## Layout
 
 ```text
@@ -46,13 +56,12 @@ Pinout overlay on the ESP32-DevKitC board art ([`assets/pinout.svg`](./assets/pi
 └── .env.example      # build-time settings; copy to .env (git-ignored)
 ```
 
-## Network, mDNS and OTA
+## Network and OTA
 
-- **First-run Wi-Fi setup.** No credentials are built in. On first boot (or when the saved network can't be joined) the board opens a Wi-Fi network named `keybox-winch-setup` (password `keybox-winch@123`) with a captive portal: join it from a phone, then open **http://192.168.1.1** if the page does not appear by itself, pick your network from the scan list, type the password and optionally an *admin token*, then save. The board reboots and joins; the credentials live in flash and survive updates. If the saved network is unreachable the portal comes back and the board retries it every 5 minutes. Use `http://keybox-winch.local/admin` → **Forget Wi-Fi** (needs the token) to start over.
-- **mDNS.** Once online the board is `http://keybox-winch.local` (hostname = crate name, `firmware/src/mdns.rs`). `bun run dev` proxies to it; set `VITE_DEVICE_URL=http://<ip>` if your network blocks mDNS.
-- **Updating from the board's own page.** `http://keybox-winch.local/admin` (the web app's firmware card does the same) offers two ways:
-  - **Check / Update**: the board looks up the project's latest GitHub release, downloads `keybox-winch-<tag>.ota.bin` over HTTPS and flashes it. No token needed, since it can only install the official release.
-  - **Upload**: choose a `.ota.bin` and give the admin token (the one from the setup portal, or `OTA_TOKEN` from `.env` for locally built firmware).
+- **Access point only.** The board never joins another network. It always hosts the WPA2 Wi-Fi `keybox-winch` (password `keybox-winch@123`) at a fixed address: join it from a phone and open **http://192.168.1.1** (a DNS catch-all and redirect make most phones open it by themselves). No router or internet is needed; `bun run dev` proxies `/api` to `http://192.168.1.1` (override with `VITE_DEVICE_URL`).
+- **Updating from the board's own page.** `http://192.168.1.1/admin` (the web app's firmware card does the same) offers two ways:
+  - **Check / Update**: needs internet, which this access-point-only board does not have, so it will report an error. Use Upload.
+  - **Upload**: choose a `.ota.bin` and give the admin token (`OTA_TOKEN` from the `.env` the firmware was built with).
 - **Updating from the terminal.** `scripts/dev.sh ota` builds and uploads (`--release[=tag]` uploads a published image instead); `scripts/dev.sh install` flashes a published release over USB.
 - **Rollback.** A new image is marked valid once it boots and serves HTTP. Automatic bootloader rollback is not enabled: if a bad image boots but never serves, reflash over USB.
 - **Serial port.** `scripts/dev.sh flash` and `monitor` auto-detect the port (`espflash` matches known dev-board USB chips and asks if there are several). `scripts/dev.sh ports` lists them; `ESPFLASH_PORT=COM3` pins one.
@@ -65,7 +74,7 @@ Pinout overlay on the ESP32-DevKitC board art ([`assets/pinout.svg`](./assets/pi
 | `scripts/dev.sh build`     | Build `web/` (if present) and the firmware (`--release` supported)        |
 | `scripts/dev.sh install [tag]` | Flash a published GitHub release (latest by default) over USB, checksum-verified, no toolchain build |
 | `scripts/dev.sh ports`     | List detected serial ports                                                |
-| `scripts/dev.sh ota`       | Update the board over Wi-Fi                                               |
+| `scripts/dev.sh ota`       | Update the board over its Wi-Fi                                               |
 | `scripts/dev.sh flash`     | Build, flash, open the serial monitor                                     |
 | `scripts/dev.sh monitor`   | Serial monitor only                                                       |
 | `scripts/dev.sh check`     | What CI runs: fmt, clippy `-D warnings`, release build                    |

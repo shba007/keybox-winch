@@ -1,12 +1,11 @@
 //! Firmware updates and the on-device admin page.
 //!
-//!   GET  /admin               admin page: update, upload, forget Wi-Fi
+//!   GET  /admin               admin page: update, upload
 //!   GET  /api/update          {"name","current","latest","phase","progress","error","upload"}
 //!   POST /api/update/check    look up the latest GitHub release (no token needed)
 //!   POST /api/update/install  download the latest release's `.ota.bin` and flash it (no token needed:
 //!                             it can only install the project's own published release, over TLS)
 //!   POST /api/ota             flash the uploaded image; needs the admin token in `X-OTA-Token`
-//!   POST /api/wifi/forget     forget the saved network and reboot into setup; needs the token
 //!
 //! The admin token is either the one entered in the Wi-Fi setup page (stored in NVS) or the
 //! `OTA_TOKEN` compiled in from `.env` (what `scripts/dev.sh ota` uses). With neither, uploading is
@@ -277,23 +276,6 @@ pub fn register(server: &mut EspHttpServer<'static>) -> Result<()> {
             Ok::<(), anyhow::Error>(())
         })?;
     }
-
-    server.fn_handler("/api/wifi/forget", Method::Post, |req| {
-        if !authorized(req.header("X-OTA-Token")) {
-            req.into_response(401, Some("Unauthorized"), &[])?
-                .write_all(b"unauthorized")?;
-            return Ok::<(), anyhow::Error>(());
-        }
-        store::remove("ssid");
-        store::remove("pass");
-        store::remove("last_error");
-        req.into_response(200, None, &[])?.write_all(b"ok")?;
-        std::thread::spawn(|| {
-            std::thread::sleep(Duration::from_secs(1));
-            esp_idf_svc::hal::reset::restart();
-        });
-        Ok(())
-    })?;
 
     server.fn_handler("/api/ota", Method::Post, |mut req| {
         if !authorized(req.header("X-OTA-Token")) {

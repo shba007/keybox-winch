@@ -1,0 +1,157 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="0:100" viewModelId="0:200" viewModelInstanceId="0:201"
+              styleId="0:5" width="360" height="600" name="Winch" id="0:2">
+
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Shape x="0" y="470" name="GroundLine" id="0:61">
+            <Rectangle width="360" height="2" originX="0" originY="0" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill>
+        </Shape>
+        <Shape x="0" y="470" name="Ground" id="0:60">
+            <Rectangle width="360" height="130" originX="0" originY="0" cornerRadiusBL="36" cornerRadiusBR="36" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF0F141D" name="C"/></Fill>
+        </Shape>
+        <Shape x="322" y="205" name="Marker" id="0:55">
+            <DataBindContext sourcePathIds="0:200-0:210" propertyKey="14" converterId="0:307"/>
+            <Ellipse width="10" height="10" originX="0.5" originY="0.5" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+        <Shape x="338" y="447" name="Tick4" id="0:54"><Rectangle width="12" height="2" originX="1" originY="0.5" name="P"/><Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill></Shape>
+        <Shape x="338" y="386" name="Tick3" id="0:53"><Rectangle width="8" height="2" originX="1" originY="0.5" name="P"/><Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill></Shape>
+        <Shape x="338" y="326" name="Tick2" id="0:52"><Rectangle width="12" height="2" originX="1" originY="0.5" name="P"/><Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill></Shape>
+        <Shape x="338" y="265" name="Tick1" id="0:51"><Rectangle width="8" height="2" originX="1" originY="0.5" name="P"/><Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill></Shape>
+        <Shape x="338" y="205" name="Tick0" id="0:50"><Rectangle width="12" height="2" originX="1" originY="0.5" name="P"/><Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill></Shape>
+        <Node x="240" y="170" name="Basket" id="0:40">
+            <DataBindContext sourcePathIds="0:200-0:210" propertyKey="14" converterId="0:300"/>
+            <Shape x="17" y="39" name="KeyTooth2" id="0:47">
+                <Rectangle width="3" height="4" originX="0.5" originY="0" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FFFBBF24" name="C"/></Fill>
+            </Shape>
+            <Shape x="12" y="39" name="KeyTooth1" id="0:46">
+                <Rectangle width="3" height="6" originX="0.5" originY="0" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FFFBBF24" name="C"/></Fill>
+            </Shape>
+            <Shape x="-6" y="36" name="KeyShaft" id="0:45">
+                <Rectangle width="24" height="3" originX="0" originY="0.5" cornerRadiusTL="1.5" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FFFBBF24" name="C"/></Fill>
+            </Shape>
+            <Shape x="-12" y="36" name="KeyRing" id="0:44">
+                <Ellipse width="13" height="13" originX="0.5" originY="0.5" name="P"/>
+                <Stroke thickness="2.5" name="S"><SolidColor colorValue="FFFBBF24" name="C"/></Stroke>
+            </Shape>
+            <Shape x="0" y="16" name="Body" id="0:43">
+                <Rectangle width="64" height="40" originX="0.5" originY="0" cornerRadiusTL="11" name="P"/>
+                <Fill name="F"><LinearGradient startX="0" startY="0" endX="0" endY="40" name="G"><GradientStop colorValue="FF263044" position="0"/><GradientStop colorValue="FF1A2232" position="1"/></LinearGradient></Fill>
+                <Stroke thickness="2" name="S"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Stroke>
+            </Shape>
+            <Shape x="0" y="0" rotation="1.02" name="BailR" id="0:42">
+                <Rectangle width="2" height="30.5" originX="0.5" originY="0" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF8E99AD" name="C"/></Fill>
+            </Shape>
+            <Shape x="0" y="0" rotation="-1.02" name="BailL" id="0:41">
+                <Rectangle width="2" height="30.5" originX="0.5" originY="0" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF8E99AD" name="C"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="240" y="128" name="Rope" id="0:30">
+            <Rectangle width="3" height="42" originX="0.5" originY="0" cornerRadiusTL="1.5" name="RopePath" id="0:31">
+                <DataBindContext sourcePathIds="0:200-0:210" propertyKey="21" converterId="0:303"/>
+            </Rectangle>
+            <Fill name="F"><SolidColor colorValue="FF8E99AD" name="C"/></Fill>
+        </Shape>
+        <Shape x="210" y="128" name="Hub" id="0:27">
+            <Ellipse width="14" height="14" originX="0.5" originY="0.5" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+        <Node x="210" y="128" name="Spokes" id="0:22">
+            <DataBindContext sourcePathIds="0:200-0:210" propertyKey="15" converterId="0:306"/>
+            <Shape x="24" y="0" name="RimDot" id="0:26">
+                <Ellipse width="8" height="8" originX="0.5" originY="0.5" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Fill>
+            </Shape>
+            <Shape x="0" y="0" rotation="2.0944" name="Spoke2" id="0:25">
+                <Rectangle width="52" height="3" originX="0.5" originY="0.5" cornerRadiusTL="1.5" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF46536B" name="C"/></Fill>
+            </Shape>
+            <Shape x="0" y="0" rotation="1.0472" name="Spoke1" id="0:24">
+                <Rectangle width="52" height="3" originX="0.5" originY="0.5" cornerRadiusTL="1.5" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF46536B" name="C"/></Fill>
+            </Shape>
+            <Shape x="0" y="0" rotation="0" name="Spoke0" id="0:23">
+                <Rectangle width="52" height="3" originX="0.5" originY="0.5" cornerRadiusTL="1.5" name="P"/>
+                <Fill name="F"><SolidColor colorValue="FF46536B" name="C"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="210" y="128" name="PulleyDisc" id="0:21">
+            <Ellipse width="60" height="60" originX="0.5" originY="0.5" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF161D2A" name="C"/></Fill>
+            <Stroke thickness="4" name="S"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Stroke>
+        </Shape>
+        <Shape x="210" y="128" opacity="0" name="Glow" id="0:20">
+            <DataBindContext sourcePathIds="0:200-0:214" propertyKey="18" converterId="0:311"/>
+            <Ellipse width="132" height="132" originX="0.5" originY="0.5" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF34D399" name="C"><DataBindContext sourcePathIds="0:200-0:211" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+        <Shape x="210" y="102" name="Hanger" id="0:14">
+            <Rectangle width="6" height="26" originX="0.5" originY="0" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF3A465C" name="C"/></Fill>
+        </Shape>
+        <Shape x="176" y="99" name="Arm" id="0:13">
+            <Rectangle width="36" height="6" originX="0" originY="0" cornerRadiusTL="3" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF3A465C" name="C"/></Fill>
+        </Shape>
+        <Shape x="40" y="96" name="Slab" id="0:12">
+            <Rectangle width="136" height="14" originX="0" originY="0" cornerRadiusTL="4" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF2C3649" name="C"/></Fill>
+        </Shape>
+        <Shape x="0" y="70" name="Wall" id="0:11">
+            <Rectangle width="40" height="400" originX="0" originY="0" name="P"/>
+            <Fill name="F"><SolidColor colorValue="FF171E2B" name="C"/></Fill>
+        </Shape>
+        <Shape x="0" y="0" name="Card" id="0:10">
+            <Rectangle width="360" height="600" originX="0" originY="0" cornerRadiusTL="36" name="P"/>
+            <Fill name="F"><LinearGradient startX="0" startY="0" endX="0" endY="600" name="G"><GradientStop colorValue="FF121826" position="0"/><GradientStop colorValue="FF0A0D14" position="1"/></LinearGradient></Fill>
+        </Shape>
+
+        <StateMachine name="WinchStateMachine" id="0:100">
+            <StateMachineLayer name="Breathe" id="0:101">
+                <AnyState x="40" y="-140"/>
+                <ExitState x="520" y="-140"/>
+                <EntryState x="40" y="100">
+                    <StateTransition stateToId="0:110"/>
+                </EntryState>
+                <AnimationState x="260" y="100" animationId="0:120" id="0:110"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- The glow slowly swells and relaxes, so a running motor feels alive -->
+        <LinearAnimation loopValue="loop" fps="60" duration="120" name="BreatheGlow" id="0:120">
+            <KeyedObject objectId="0:20">
+                <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.15" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.9" frame="120" interpolationType="linear"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.9" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.15" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.9" frame="120" interpolationType="linear"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:201" name="Winch" id="0:200">
+        <ViewModelPropertyNumber name="position" id="0:210"/>
+        <ViewModelPropertyColor name="accent" id="0:211"/>
+        <ViewModelPropertyNumber name="moving" id="0:214"/>
+        <ViewModelInstance exports="true" name="Default" id="0:201">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:210"/>
+            <ViewModelInstanceColor propertyValue="FF34D399" viewModelPropertyId="0:211"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:214"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- position 0 (balcony) .. 100 (ground) -->
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="170" maxOutput="412" clampLower="true" clampUpper="true" name="PosToBasketY" id="0:300"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="42" maxOutput="284" clampLower="true" clampUpper="true" name="PosToRopeLen" id="0:303"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="0" maxOutput="7.2" clampLower="true" clampUpper="true" name="PosToSpin" id="0:306"/>
+    <DataConverterRangeMapper minInput="0" maxInput="100" minOutput="205" maxOutput="447" clampLower="true" clampUpper="true" name="PosToMarkerY" id="0:307"/>
+    <DataConverterRangeMapper minInput="0" maxInput="1" minOutput="0" maxOutput="0.22" clampLower="true" clampUpper="true" name="MovingToGlow" id="0:309"/>
+    <DataConverterInterpolator duration="0.4" interpolationType="linear" name="GlowFade" id="0:310"/>
+    <DataConverterGroup name="MovingToGlowSmooth" id="0:311"><DataConverterGroupItem converterId="0:309"/><DataConverterGroupItem converterId="0:310"/></DataConverterGroup>
+
+</Rive>

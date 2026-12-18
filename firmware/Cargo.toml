@@ -29,6 +29,4 @@ esp-idf-svc = { version = "0.54", features = ["critical-section", "std", "binsta
 
 [build-dependencies]
 embuild = "0.33.7"
-
-[[package.metadata.esp-idf-sys.extra_components]]
-remote_component = { name = "espressif/mdns", version = "^1.4" }
+flate2 = "1"

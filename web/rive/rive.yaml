@@ -1,0 +1,5 @@
+name: keybox-winch
+workspace: 407403  # Shirsendu Bairagi's Space
+logs:
+  file: build/rive.log
+  problems: build/problems.log

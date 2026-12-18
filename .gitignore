@@ -13,6 +13,9 @@
 /RELEASE_NOTES.md
 /dist
 
+# Rive CLI output (the published .riv is copied to web/src/assets)
+/web/rive/build
+
 # OS / editor
 .DS_Store
 Thumbs.db

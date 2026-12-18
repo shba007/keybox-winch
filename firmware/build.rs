@@ -1,5 +1,6 @@
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 /// `ACCESS_CODE` from the dotenv file: a 6-digit PIN, defaulting to a placeholder.
@@ -46,6 +47,8 @@ fn content_type_for(url_path: &str) -> &'static str {
         "image/svg+xml"
     } else if url_path.ends_with(".json") {
         "application/json"
+    } else if url_path.ends_with(".wasm") {
+        "application/wasm"
     } else if url_path.ends_with(".png") {
         "image/png"
     } else if url_path.ends_with(".ico") {
@@ -108,13 +111,27 @@ fn main() {
     files.sort_by(|a, b| a.0.cmp(&b.0));
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let mut generated = String::from("pub static WEB_ASSETS: &[(&str, &str, &[u8])] = &[\n");
-    for (url_path, fs_path) in &files {
+    // The Rive runtime alone is ~1 MB; gzip everything worth it so the page fits an OTA slot.
+    // Assets are served with `Content-Encoding: gzip` (flag in the tuple); every browser accepts it.
+    let gz_dir = out_dir.join("web_gz");
+    fs::create_dir_all(&gz_dir).expect("Failed to create gzip output dir");
+    let mut generated = String::from("pub static WEB_ASSETS: &[(&str, &str, bool, &[u8])] = &[\n");
+    for (i, (url_path, fs_path)) in files.iter().enumerate() {
         println!("cargo:rerun-if-changed={}", fs_path.display());
         let mime = content_type_for(url_path);
-        let abs = fs_path.to_string_lossy().replace('\\', "/");
+        let raw = fs::read(fs_path).expect("Failed to read web asset");
+        let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+        enc.write_all(&raw).expect("gzip failed");
+        let zipped = enc.finish().expect("gzip failed");
+        let (gzip, abs) = if zipped.len() + 64 < raw.len() {
+            let gz_path = gz_dir.join(format!("{i}.gz"));
+            fs::write(&gz_path, &zipped).expect("Failed to write gzip asset");
+            (true, gz_path.to_string_lossy().replace('\\', "/"))
+        } else {
+            (false, fs_path.to_string_lossy().replace('\\', "/"))
+        };
         generated.push_str(&format!(
-            "    ({url_path:?}, {mime:?}, include_bytes!({abs:?})),\n"
+            "    ({url_path:?}, {mime:?}, {gzip}, include_bytes!({abs:?})),\n"
         ));
     }
     generated.push_str("];\n");

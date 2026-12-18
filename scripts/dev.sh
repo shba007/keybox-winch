@@ -7,7 +7,7 @@
 #                       ESPFLASH_PORT=COM3 pins one)
 #   monitor             serial monitor only
 #   ports               list the serial ports espflash recognises as ESP32 boards
-#   ota [host] [--release[=tag]]   update a running board over Wi-Fi (default host: <project>.local):
+#   ota [host] [--release[=tag]]   update a running board over Wi-Fi (default host: 192.168.1.1, join the board's Wi-Fi first):
 #                       local build, or a published release image
 #   install [tag]       flash a published GitHub release (latest by default) over USB, no build needed
 #   check               what CI runs: fmt, clippy -D warnings, release build
@@ -139,7 +139,7 @@ cmd_install() {
 cmd_ota() {
   need espflash "Run scripts/dev.sh setup"
   need curl "Install curl"
-  local host="$PROJECT.local" token image from_release=0 tag="" arg
+  local host="192.168.1.1" token image from_release=0 tag="" arg
   for arg in "$@"; do
     case "$arg" in
       --release) from_release=1 ;;

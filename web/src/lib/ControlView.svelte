@@ -1,5 +1,7 @@
 <script lang="ts">
-  import type { MotorState, SystemStatus } from "./types";
+  import type { SystemStatus } from "./types";
+  import WinchScene from "./WinchScene.svelte";
+  import { winch } from "./winch.svelte";
 
   let {
     status,
@@ -19,237 +21,115 @@
     return `${m}:${s.toString().padStart(2, "0")}`;
   }
 
-  const statusMeta = $derived.by(() => {
-    const map: Record<
-      MotorState,
-      { label: string; pillClass: string; hint: string; basketY: number; accent: string }
-    > = {
-      idle: {
-        label: "Ready",
-        pillClass: "bg-[#edf3ec] text-[#0f7b6c]",
-        hint: "Tap Lower to bring the basket down.",
-        basketY: 54,
-        accent: "#37352f",
-      },
-      lowering: {
-        label: `Lowering · ${status.motor_remaining_s}s`,
-        pillClass: "bg-[#fbf3db] text-[#d9730d]",
-        hint: "Tap Stop when the basket reaches you.",
-        basketY: 118,
-        accent: "#d9730d",
-      },
-      stopped: {
-        label: "Paused",
-        pillClass: "bg-[#f1f1ef] text-[#37352f]",
-        hint: "Take or place the key, then tap Raise.",
-        basketY: 132,
-        accent: "#37352f",
-      },
-      raising: {
-        label: `Raising · ${status.motor_remaining_s}s`,
-        pillClass: "bg-[#e7f3f8] text-[#2383e2]",
-        hint: "Returning to balcony. Auto-stops at top.",
-        basketY: 66,
-        accent: "#2383e2",
-      },
-    };
-    return map[status.motor_state];
+  const moving = $derived(status.motor_state === "lowering" || status.motor_state === "raising");
+  // The session lasts 120 s; show what is left as a thin ring around the lock button.
+  const calibrating = $derived(winch.mode !== "off");
+
+  let calError = $state("");
+
+  // Mirror the board's depth and calibration (it keeps them in its flash).
+  $effect(() => {
+    winch.sync(status);
   });
 
-  const isMoving = $derived(
-    status.motor_state === "lowering" || status.motor_state === "raising",
-  );
+  async function mark() {
+    calError = "";
+    try {
+      if (winch.mode === "top") await winch.markTop();
+      else await winch.markBottom();
+    } catch (e) {
+      calError = e instanceof Error ? e.message : "Calibration failed.";
+    }
+  }
+
+  const ring = $derived(Math.min(1, status.session_remaining_s / 120));
 </script>
 
-<div class="w-full max-w-sm rounded-xl border border-[#e9e9e7] bg-[#ffffff] p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] sm:p-7">
-  <!-- Header -->
-  <div class="mb-5 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e9e9e7] bg-[#f7f6f3] text-[#37352f]">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="7.5" cy="15.5" r="4.5" />
-          <path d="m21 2-9.6 9.6" />
-          <path d="m15.5 7.5 3 3L22 7l-3-3" />
-        </svg>
-      </div>
-      <div>
-        <h1 class="text-base font-semibold tracking-tight text-[#37352f]">Keybox Winch</h1>
-        <p class="font-mono text-xs text-[#787774]">
-          Session {formatTime(status.session_remaining_s)}
-        </p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <span class="rounded-full px-2.5 py-0.5 text-[11px] font-medium {statusMeta.pillClass}">
-        {statusMeta.label}
-      </span>
-      <button
-        type="button"
-        disabled={busy}
-        onclick={() => onAction("lock")}
-        class="rounded-md border border-[#e9e9e7] bg-[#ffffff] px-2 py-1 text-xs font-medium text-[#787774] transition-colors hover:bg-[#f1f1ef] hover:text-[#37352f]"
-      >
-        Lock
-      </button>
-    </div>
-  </div>
-
-  <!-- Minimal Animated Pulley & Basket Visualization -->
-  <div class="mb-5 rounded-lg border border-[#e9e9e7] bg-[#f7f6f3] px-4 py-3">
-    <svg
-      viewBox="0 0 280 176"
-      class="h-40 w-full select-none"
-      role="img"
-      aria-label="Pulley and basket position"
+<div class="w-full max-w-[360px]">
+  <div class="flex items-center justify-between px-1">
+    <span class="text-[11px] font-medium tracking-[0.38em] text-white/50">KEYBOX</span>
+    <button
+      type="button"
+      onclick={() => (calibrating ? void winch.cancel() : winch.startCalibration())}
+      class="ml-auto mr-4 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] tracking-[0.2em] transition-colors {calibrating
+        ? 'border-white/60 text-white'
+        : 'border-white/10 text-white/40 hover:text-white'}"
+      title="Calibrate the depth estimate"
     >
-      <!-- Balcony & Ground Reference Lines -->
-      <line x1="16" y1="26" x2="108" y2="26" stroke="#d3d1cb" stroke-width="2" stroke-linecap="round" />
-      <text x="16" y="18" class="fill-[#787774] text-[10px] font-medium">Balcony</text>
-
-      <line x1="16" y1="162" x2="264" y2="162" stroke="#d3d1cb" stroke-width="1.5" stroke-linecap="round" />
-      <text x="16" y="154" class="fill-[#787774] text-[10px] font-medium">Ground</text>
-
-      <!-- Pulley Mount Arm -->
-      <path d="M 108 26 L 160 26" stroke="#9b9a97" stroke-width="2.5" stroke-linecap="round" />
-
-      <!-- Rotating Pulley Wheel -->
-      <g
-        style="transform-origin: 170px 26px;"
-        class={status.motor_state === "lowering"
-          ? "animate-pulley-cw"
-          : status.motor_state === "raising"
-            ? "animate-pulley-ccw"
-            : ""}
-      >
-        <circle
-          cx="170"
-          cy="26"
-          r="12"
-          fill="#ffffff"
-          stroke={statusMeta.accent}
-          stroke-width="2"
-        />
-        <line x1="170" y1="15" x2="170" y2="37" stroke="#d3d1cb" stroke-width="1.4" />
-        <line x1="159" y1="26" x2="181" y2="26" stroke="#d3d1cb" stroke-width="1.4" />
-        <circle cx="170" cy="26" r="3" fill={statusMeta.accent} />
-      </g>
-
-      <!-- Moving Cord -->
-      <line
-        x1="170"
-        y1="38"
-        x2="170"
-        y2={statusMeta.basketY}
-        stroke="#787774"
-        stroke-width="1.6"
-        class="transition-all duration-700 ease-in-out"
-      />
-
-      <!-- Animated Basket -->
-      <g
-        style="transform: translateY({statusMeta.basketY}px);"
-        class="transition-transform duration-700 ease-in-out"
-      >
-        <!-- Handle -->
-        <path d="M 154 0 L 170 -6 L 186 0" fill="none" stroke="#9b9a97" stroke-width="1.4" />
-        <!-- Basket Body -->
-        <rect
-          x="148"
-          y="0"
-          width="44"
-          height="26"
-          rx="5"
-          fill="#ffffff"
-          stroke={statusMeta.accent}
-          stroke-width="1.6"
-        />
-        <!-- Key Icon inside Basket -->
-        <circle cx="163" cy="13" r="3.5" fill="none" stroke="#d9730d" stroke-width="1.5" />
-        <path d="M 166.5 13 L 179 13 M 175 13 L 175 16 M 178 13 L 178 16" stroke="#d9730d" stroke-width="1.5" stroke-linecap="round" />
-      </g>
-
-      <!-- Subtle Direction Indicator -->
-      {#if status.motor_state === "lowering"}
-        <path
-          d="M 212 72 L 212 104 M 206 98 L 212 104 L 218 98"
-          fill="none"
-          stroke="#d9730d"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      {:else if status.motor_state === "raising"}
-        <path
-          d="M 212 104 L 212 72 M 206 78 L 212 72 L 218 78"
-          fill="none"
-          stroke="#2383e2"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      {/if}
-    </svg>
-  </div>
-
-  {#if error}
-    <div class="mb-4 rounded-lg bg-[#fdebec] px-3 py-2 text-xs font-medium text-[#e03e3e]">
-      {error}
-    </div>
-  {/if}
-
-  <!-- Primary Controls -->
-  <div class="space-y-2.5">
-    <div class="grid grid-cols-2 gap-2.5">
-      <button
-        type="button"
-        disabled={busy || status.motor_state === "lowering"}
-        onclick={() => onAction("lower")}
-        class="flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-colors {status.motor_state ===
-        'lowering'
-          ? 'border-[#d9730d] bg-[#fbf3db] text-[#d9730d]'
-          : 'border-[#e9e9e7] bg-[#ffffff] text-[#37352f] hover:bg-[#f7f6f3]'} disabled:opacity-60"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 5v14" />
-          <path d="m19 12-7 7-7-7" />
-        </svg>
-        Lower
-      </button>
-
-      <button
-        type="button"
-        disabled={busy || status.motor_state === "raising"}
-        onclick={() => onAction("raise")}
-        class="flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition-colors {status.motor_state ===
-        'raising'
-          ? 'border-[#2383e2] bg-[#e7f3f8] text-[#2383e2]'
-          : 'border-[#e9e9e7] bg-[#ffffff] text-[#37352f] hover:bg-[#f7f6f3]'} disabled:opacity-60"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 19V5" />
-          <path d="m5 12 7-7 7 7" />
-        </svg>
-        Raise
-      </button>
-    </div>
-
+      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" /></svg>
+      CAL
+    </button>
     <button
       type="button"
       disabled={busy}
-      onclick={() => onAction("stop")}
-      class="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-colors {isMoving
-        ? 'bg-[#e03e3e] text-[#ffffff] hover:opacity-90'
-        : 'bg-[#37352f] text-[#ffffff] hover:opacity-90'} disabled:opacity-50"
+      onclick={() => onAction("lock")}
+      class="group flex items-center gap-2 text-[11px] tracking-[0.2em] text-white/40 transition-colors hover:text-white disabled:opacity-40"
+      title="Lock the session"
     >
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="6" y="6" width="12" height="12" rx="2" />
-      </svg>
-      Stop
+      <span class="font-mono">{formatTime(status.session_remaining_s)}</span>
+      <span class="relative grid h-8 w-8 place-items-center">
+        <svg class="absolute inset-0 -rotate-90" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="white" stroke-opacity="0.1" />
+          <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-linecap="round" pathLength="1" stroke-dasharray="{ring} 1" />
+        </svg>
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      </span>
     </button>
   </div>
 
-  <p class="mt-4 text-center text-xs text-[#787774]">
-    {statusMeta.hint}
-  </p>
+  <WinchScene motorState={status.motor_state} remainingS={status.motor_remaining_s} />
+
+  {#if error || calError}
+    <div class="mt-4 text-center text-xs tracking-wide text-white/70">{error || calError}</div>
+  {/if}
+
+  <div class="mt-6 flex items-center justify-center gap-5">
+    {#each [
+      { id: "lower", label: "LOWER", on: status.motor_state === "lowering", color: "#ffffff", path: "M12 5v14m7-7-7 7-7-7" },
+      { id: "stop", label: "STOP", on: false, color: "#ffffff", path: "" },
+      { id: "raise", label: "RAISE", on: status.motor_state === "raising", color: "#ffffff", path: "M12 19V5m-7 7 7-7 7 7" },
+    ] as b (b.id)}
+      {@const big = b.id === "stop"}
+      <div class="flex flex-col items-center gap-2">
+        <button
+          type="button"
+          disabled={busy || (b.id !== "stop" && b.on)}
+          onclick={() => onAction(b.id as "lower" | "stop" | "raise")}
+          aria-label={b.label}
+          class="grid place-items-center rounded-full border backdrop-blur transition-all duration-200 active:scale-95 disabled:opacity-60 {big
+            ? 'h-[88px] w-[88px]'
+            : 'h-[68px] w-[68px]'}"
+          style="color: {b.color}; border-color: {b.on || (big && moving) ? b.color : 'rgba(255,255,255,0.12)'}; background: {b.on || (big && moving)
+            ? `color-mix(in srgb, ${b.color} 14%, transparent)`
+            : 'rgba(255,255,255,0.03)'}; box-shadow: {b.on || (big && moving) ? `0 0 28px -4px ${b.color}` : 'none'}"
+        >
+          {#if big}
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
+          {:else}
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={b.path} /></svg>
+          {/if}
+        </button>
+        <span class="text-[10px] tracking-[0.3em] text-white/35">{b.label}</span>
+      </div>
+    {/each}
+  </div>
+
+  {#if calibrating}
+    <div class="mt-7 flex items-center justify-center gap-3">
+      <button
+        type="button"
+        disabled={busy || (winch.mode === "bottom" && !winch.canMarkBottom)}
+        onclick={mark}
+        class="rounded-full border border-white/70 bg-white/10 px-6 py-2.5 text-[11px] font-medium tracking-[0.3em] text-white transition-all active:scale-95 disabled:opacity-30"
+      >
+        {winch.mode === "top" ? "SET TOP" : "SET BOTTOM"}
+      </button>
+      <button type="button" onclick={() => void winch.cancel()} class="px-3 py-2.5 text-[11px] tracking-[0.3em] text-white/40 hover:text-white">
+        CANCEL
+      </button>
+    </div>
+  {/if}
 </div>
